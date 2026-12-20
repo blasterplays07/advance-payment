@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DimagPay™ — ₹3,00,00,000 Brain Advance Payment for Sis</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-dark: #0f172a;
+      --accent-emerald: #10b981;
+      --accent-gold: #f59e0b;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .gold-shimmer {
+      background: linear-gradient(120deg, #fbbf24 0%, #fef08a 45%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stamp {
+      transform: rotate(-10deg);
+      border: 3px dashed rgba(245, 158, 11, 0.85);
+      color: #fbbf24;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 800;
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.5rem;
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .stamp-signed {
+      transform: rotate(-6deg);
+      border: 3px solid #10b981;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+    @keyframes fallNote {
+      0% { transform: translateY(-40px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0.15; }
+    }
+    .falling-note {
+      position: fixed;
+      top: -40px;
+      z-index: 60;
+      pointer-events: none;
+      font-size: 1.75rem;
+      animation: fallNote linear forwards;
+    }
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .glass-card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Top Navigation -->
+  <header class="no-print w-full max-w-4xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+        <span class="text-lg" aria-hidden="true">🧠</span>
+      </div>
+      <div>
+        <div class="font-extrabold tracking-tight text-base sm:text-lg leading-tight flex items-center gap-1.5">
+          DimagPay<span class="text-emerald-400">™</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Parody</span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-none mt-0.5">BrainKart™ Official Advance Escrow</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="soundToggleBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+        <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span id="soundLabel">Sound On</span>
+      </button>
+      <button id="resetFlowBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium text-slate-300 transition">
+        Replay Prank
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-4 sm:py-6 flex flex-col justify-center">
+
+    <!-- STAGE 1: CLAIM ADVANCE SCREEN -->
+    <section id="stageClaim" class="w-full max-w-xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-20 -right-20 w-56 h-56 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-20 -left-20 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 text-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-4">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Incoming VIP Sibling Transfer
+          </div>
+
+          <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400/20 to-emerald-500/20 border border-amber-400/30 flex items-center justify-center text-4xl animate-float shadow-lg">
+            💸
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Priyank Vadgama sent you <span class="gold-shimmer">₹3 Crore</span>!
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-md mx-auto">
+            Hey <strong class="text-white">Sis (Chief Brain Dealer)</strong>! Here is the <strong class="text-emerald-300">₹3,00,00,000 advance</strong> you demanded to order my brand-new ₹7 Crore brain.
+          </p>
+
+          <!-- Order Summary Mini Card -->
+          <div class="mt-6 rounded-2xl bg-slate-900/80 border border-slate-700/80 p-4 text-left space-y-2.5">
+            <div class="flex items-center justify-between text-xs uppercase tracking-wider text-slate-400 font-semibold border-b border-slate-800 pb-2">
+              <span>BrainKart™ Order #IQ-7CR-001</span>
+              <span class="text-amber-400">Priority Roast Delivery</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-300">1× Brand New Brain (Unused, Max RAM)</span>
+              <span class="font-semibold text-white">₹7,00,00,000</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-emerald-300 font-medium">Advance Payment (42.86% Now)</span>
+              <span class="font-bold text-emerald-400">₹3,00,00,000</span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-400 pt-1 border-t border-slate-800">
+              <span>Balance on Delivery (COD after IQ test)</span>
+              <span>₹4,00,00,000</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button id="claimAdvanceBtn" type="button" class="w-full sm:w-auto flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/25 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              Claim ₹3,00,00,000 Advance
+            </button>
+            <button id="demandFullBtn" type="button" class="w-full sm:w-auto py-3.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-slate-300 font-semibold text-sm transition">
+              Demand ₹7 Cr Full 😤
+            </button>
+          </div>
+          <p id="demandHint" class="text-xs text-amber-300/90 mt-3 min-h-[1rem]"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: PROCESSING ANIMATION -->
+    <section id="stageProcessing" class="hidden w-full max-w-lg mx-auto">
+      <div class="glass-card rounded-3xl p-8 text-center shadow-2xl">
+        <div class="w-16 h-16 mx-auto mb-5 rounded-full border-4 border-emerald-500/25 border-t-emerald-400 animate-spin"></div>
+        <h2 class="text-xl sm:text-2xl font-bold text-white">Processing ₹3,00,00,000...</h2>
+        <p id="processingStatus" class="text-sm text-emerald-300 mt-2 min-h-[2.5rem] flex items-center justify-center">
+          Connecting to Imaginary Reserve Bank of India...
+        </p>
+        <div class="w-full bg-slate-800 rounded-full h-3 mt-4 overflow-hidden border border-slate-700">
+          <div id="processingBar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width: 8%;"></div>
+        </div>
+        <div class="flex justify-between text-xs text-slate-400 mt-2">
+          <span>60,000 Fake ₹500 Notes</span>
+          <span id="processingPct">8%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: SUCCESS RECEIPT & INTERACTIVE DASHBOARD -->
+    <section id="stageDashboard" class="hidden w-full space-y-5">
+      <!-- Hero Success Banner -->
+      <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-4 right-4 sm:top-6 sm:right-6">
+          <span id="receiptStamp" class="stamp text-[10px] sm:text-xs">ADVANCE PAID</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
+            <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+          </div>
+          <div class="pr-24 sm:pr-32">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Advance Transfer Complete</p>
+            <h2 class="text-3xl sm:text-4xl font-black tracking-tight gold-shimmer mt-0.5">
+              ₹3,00,00,000.00
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Three Crore <em>Fake</em> Indian Rupees credited to <strong class="text-white">Sis (Chief Brain Dealer)</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Action Strip -->
+        <div class="no-print mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center gap-2.5">
+          <button id="rainCashBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+            <span>💸</span> Rain Fake Cash
+          </button>
+          <button id="copyUtrBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Fake UTR
+          </button>
+          <button id="withdrawBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="landmark" class="w-3.5 h-3.5"></i> Withdraw to Real Bank
+          </button>
+          <button id="printReceiptBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition ml-auto">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Receipt
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="no-print flex items-center gap-2 overflow-x-auto pb-1">
+        <button data-tab="receipt" type="button" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition shrink-0">
+          🧾 Official Receipt
+        </button>
+        <button data-tab="tracker" type="button" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700 transition shrink-0">
+          🚚 Brain Delivery Tracker
+        </button>
+        <button data-tab="vault" type="button" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700 transition shrink-0">
+          💰 ₹3 Cr Cash Stack
+        </button>
+        <button data-tab="contract" type="button" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700 transition shrink-0">
+          🤝 Sibling Contract
+        </button>
+      </div>
+
+      <!-- TAB 1: RECEIPT & INVOICE -->
+      <div id="tab-receipt" class="tab-panel glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Transfer Details</p>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400">From</span>
+              <span class="font-semibold text-white">Priyank Vadgama</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400">To</span>
+              <span class="font-semibold text-white">Sis (Chief Brain Dealer)</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400">Parody ID</span>
+              <span class="font-mono text-xs text-emerald-300">DIMAG-3CR-700IQ-FAKE</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400">Date &amp; Time</span>
+              <span id="receiptTimestamp" class="text-slate-200 text-xs"></span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">₹7 Crore Brain Order Invoice</p>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400">Brain (Turbo Edition)</span>
+              <span class="text-white">₹6,99,99,999</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400">Express Delivery</span>
+              <span class="text-white">₹1</span>
+            </div>
+            <div class="flex justify-between text-sm text-emerald-300 font-semibold border-t border-slate-800 pt-2">
+              <span>Advance Paid Today</span>
+              <span>- ₹3,00,00,000</span>
+            </div>
+            <div class="flex justify-between text-sm font-bold text-amber-300">
+              <span>Remaining COD</span>
+              <span>₹4,00,00,000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-emerald-300">પ્રિયંક તરફથી નોંધ (Note from Priyank):</p>
+            <p class="text-xs sm:text-sm text-slate-200 mt-0.5">
+              "ben, 3 cr advance mokli didhaa che 💸 okii hvee jaldi maru brain 🧠 aavi jovuu joiee 🚀 ane noo aivu ne hve to nai maja aave hoo 😤😂 ane haa brain ekdam premium quality nu hovuu joiee ✨👑 toj 7 cr aapis 🫡💰"
+            </p>
+          </div>
+          <span class="text-2xl shrink-0">🫡</span>
+        </div>
+      </div>
+
+      <!-- TAB 2: BRAIN DELIVERY TRACKER -->
+      <div id="tab-tracker" class="tab-panel hidden glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white">Live Neuro-Courier Tracking</h3>
+            <p class="text-xs text-slate-400">Order #IQ-7CR-001 • Handled by Sister Logistics Pvt. Ltd.</p>
+          </div>
+          <button id="refreshTrackingBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition self-start sm:self-auto">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Update Live Status
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/80 border border-amber-500/30 p-4 flex items-start gap-3">
+          <span class="text-xl">📡</span>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Latest Courier Ping</p>
+            <p id="courierPingText" class="text-sm text-slate-200 mt-0.5">
+              Advance of ₹3 Crore confirmed! Sis is currently scrolling BrainKart™ looking for a 5-star brain on discount.
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-3" id="trackingSteps">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- TAB 3: ₹3 CRORE CASH STACK VISUALIZER -->
+      <div id="tab-vault" class="tab-panel hidden glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white">Your ₹3,00,00,000 Imaginary Vault</h3>
+            <p class="text-xs text-slate-400">See how absurdly huge 3 Crore fake rupees actually is</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="noteDenomSelect" class="text-xs text-slate-400">Denomination:</label>
+            <select id="noteDenomSelect" class="bg-slate-900 border border-slate-700 text-slate-100 text-xs font-semibold rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-400">
+              <option value="500">₹500 Notes</option>
+              <option value="200">₹200 Notes</option>
+              <option value="100">₹100 Notes</option>
+              <option value="10">₹10 Notes (Chaos Mode)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-4">
+            <p class="text-xs text-slate-400">Total Fake Notes</p>
+            <p id="statNoteCount" class="text-2xl font-black text-emerald-400 mt-1">60,000</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Printed at Monopoly Mint</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-4">
+            <p class="text-xs text-slate-400">Approx. Paper Weight</p>
+            <p id="statWeight" class="text-2xl font-black text-amber-400 mt-1">~60 kg</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Needs 2 gym bros to lift</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-4">
+            <p class="text-xs text-slate-400">Stack Height</p>
+            <p id="statHeight" class="text-2xl font-black text-sky-400 mt-1">6.6 meters</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Taller than a 2-story house</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">What ₹3 Crore Fake Money Can Buy Sis:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <div class="flex items-center justify-between bg-slate-800/60 rounded-xl px-3.5 py-2.5">
+              <span>🥟 Unlimited Pani Puri Plates</span>
+              <span class="font-bold text-emerald-300">10,00,000 plates</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-800/60 rounded-xl px-3.5 py-2.5">
+              <span>🍫 Dairy Milk Silk Bars</span>
+              <span class="font-bold text-emerald-300">1,50,000 bars</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-800/60 rounded-xl px-3.5 py-2.5">
+              <span>🧠 42.86% of Priyank's New Brain</span>
+              <span class="font-bold text-amber-300">Paid in Advance</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-800/60 rounded-xl px-3.5 py-2.5">
+              <span>💵 Real-World Bank Value</span>
+              <span class="font-bold text-rose-400">₹0.00 😂</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SIBLING CONTRACT -->
+      <div id="tab-contract" class="tab-panel hidden glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-white">Official Sibling Brain-Order Agreement</h3>
+            <p class="text-xs text-slate-400">Non-binding, 100% comedy contract between Priyank &amp; Sis</p>
+          </div>
+          <span id="contractBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            Awaiting Sis's Sign
+          </span>
+        </div>
+
+        <ol class="space-y-2.5 text-sm text-slate-300 list-decimal list-inside bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+          <li><strong class="text-white">Advance Received:</strong> Sis acknowledges receiving ₹3,00,00,000 in 100% certified fake sibling currency.</li>
+          <li><strong class="text-white">Brain Specs:</strong> Ordered brain must support 24×7 comeback generation, zero lag, and instant math solving.</li>
+          <li><strong class="text-white">Remaining ₹4 Crore:</strong> Payable strictly in Monopoly money or extra chores after 30-day free trial.</li>
+          <li><strong class="text-white">No Refunds:</strong> Once Priyank starts winning arguments, Sis cannot return the brain to BrainKart™.</li>
+        </ol>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div class="text-xs text-slate-400">
+            Signed by Buyer: <span class="text-emerald-300 font-semibold italic">Priyank Vadgama ✓</span>
+          </div>
+          <button id="signContractBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm transition">
+            Sign as Sis (Accept ₹3 Cr) ✍️
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print w-full max-w-4xl mx-auto px-4 py-4 text-center text-xs text-slate-500">
+    Built with 😂 by Priyank Vadgama for Sis (Ben) • Parody Project for GitHub Pages • Zero real financial transactions
+  </footer>
+
+  <!-- In-Page Prank Modal (Withdraw to Real Bank) -->
+  <div id="prankModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full rounded-3xl p-6 text-center shadow-2xl border border-rose-500/30">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-3xl mb-3">
+        😂
+      </div>
+      <h3 class="text-xl font-extrabold text-white">ERROR 404: Real Money Not Found!</h3>
+      <p class="text-sm text-slate-300 mt-2">
+        Nice try, <strong class="text-white">Sis</strong>! This is <strong class="text-amber-300">Bank of Sibling Roasts™</strong>. First deliver the ₹7 Crore brain, then we'll talk about real UPI!
+      </p>
+      <div class="mt-5 flex justify-center">
+        <button id="closeModalBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+          Okay Fine, Take My L 😭
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm font-semibold shadow-xl">
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const state = {
+      soundEnabled: true,
+      demandClicks: 0,
+      contractSigned: false,
+      trackingIndex: 1
+    };
+
+    const demandMessages = [
+      "Nice try Sis! Rule #1: ₹3 Cr advance first, ₹4 Cr after brain delivery 😂",
+      "Still asking for ₹7 Cr? First show me the BrainKart™ tracking link!",
+      "System Alert: Sister greed levels exceeding 9000! Just claim the ₹3 Cr 😭",
+      "Okay okay, clicking this 100 times still won't unlock ₹7 Cr. Tap the green button!"
+    ];
+
+    const processingSteps = [
+      { pct: 22, msg: "Checking Priyank's wallet... ₹147 found. Calling Imaginary Reserve Bank..." },
+      { pct: 48, msg: "Printing 60,000 fresh fake ₹500 notes at Monopoly Mint..." },
+      { pct: 76, msg: "Verifying Sis's VIP Sister Account & zeroing out drama tax..." },
+      { pct: 100, msg: "Boom! ₹3,00,00,000 Fake Advance ready for transfer!" }
+    ];
+
+    const trackingData = [
+      { title: "Order Placed by Sis", desc: "₹7,00,00,000 Luxury Brain added to cart", ping: "Advance of ₹3 Crore confirmed! Sis is currently scrolling BrainKart™ looking for a 5-star brain on discount." },
+      { title: "₹3 Cr Advance Verified", desc: "Paid in 100% authentic fake rupees", ping: "Warehouse update: Found a 200 IQ brain, currently dusting it off and charging it to 100%." },
+      { title: "Quality Check (JEE & Comeback Mode)", desc: "Testing Physics formulas & roast defenses", ping: "QA Engineer says: 'Brain passed sarcasm test with 99.9% accuracy!'" },
+      { title: "Out for Rocket Delivery", desc: "Courier riding a supersonic scooter to Rajkot", ping: "Courier got confused for 2 minutes, now heading straight to Priyank's location!" },
+      { title: "Ready for Installation 🧠", desc: "Collect remaining ₹4 Cr fake COD from Priyank", ping: "Ding dong! Brain arrived! Sis, please hand over the warranty card!" }
+    ];
+
+    let audioCtx = null;
+    function playChime(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = type === 'success' ? [523.25, 659.25, 783.99, 1046.5] : [330, 261.63];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === 'success' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.12, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.36);
+        });
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function launchConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+        setTimeout(() => {
+          confetti({ particleCount: 55, angle: 60, spread: 55, origin: { x: 0 } });
+          confetti({ particleCount: 55, angle: 120, spread: 55, origin: { x: 1 } });
+        }, 250);
+      }
+    }
+
+    function rainFakeNotes() {
+      const emojis = ['💸', '💵', '🧠', '🪙'];
+      for (let i = 0; i < 18; i++) {
+        const span = document.createElement('span');
+        span.className = 'falling-note';
+        span.textContent = emojis[i % emojis.length];
+        span.style.left = (Math.random() * 94 + 2) + 'vw';
+        span.style.animationDuration = (Math.random() * 1.6 + 1.6) + 's';
+        span.style.animationDelay = (Math.random() * 0.5) + 's';
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 3800);
+      }
+    }
+
+    function renderTracking() {
+      const container = document.getElementById('trackingSteps');
+      const pingEl = document.getElementById('courierPingText');
+      pingEl.textContent = trackingData[state.trackingIndex].ping;
+      container.innerHTML = trackingData.map((step, i) => {
+        const done = i <= state.trackingIndex;
+        const current = i === state.trackingIndex;
+        return `
+          <div class="flex items-start gap-3 p-3 rounded-2xl border ${done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-900/50 border-slate-800'}">
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+              ${done ? '✓' : i + 1}
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-bold ${done ? 'text-white' : 'text-slate-400'}">${step.title}</p>
+                ${current ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">Live Now</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">${step.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateVaultStats() {
+      const denom = Number(document.getElementById('noteDenomSelect').value) || 500;
+      const total = 30000000;
+      const count = Math.round(total / denom);
+      const weightKg = (count * 0.001).toFixed(count >= 100000 ? 0 : 1);
+      const heightM = (count * 0.00011).toFixed(1);
+      document.getElementById('statNoteCount').textContent = count.toLocaleString('en-IN');
+      document.getElementById('statWeight').textContent = `~${Number(weightKg).toLocaleString('en-IN')} kg`;
+      document.getElementById('statHeight').textContent = `${Number(heightM).toLocaleString('en-IN')} meters`;
+    }
+
+    // Sound Toggle
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundLabel').textContent = state.soundEnabled ? 'Sound On' : 'Muted';
+      showToast(state.soundEnabled ? 'Sound effects enabled 🔊' : 'Sound effects muted 🔇');
+    });
+
+    // Demand 7 Cr Troll Button
+    document.getElementById('demandFullBtn').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      btn.classList.remove('animate-shake');
+      void btn.offsetWidth;
+      btn.classList.add('animate-shake');
+      playChime('boop');
+      const msg = demandMessages[state.demandClicks % demandMessages.length];
+      document.getElementById('demandHint').textContent = msg;
+      state.demandClicks++;
+    });
+
+    // Claim 3 Cr Flow
+    let processTimer = null;
+    document.getElementById('claimAdvanceBtn').addEventListener('click', () => {
+      document.getElementById('stageClaim').classList.add('hidden');
+      document.getElementById('stageProcessing').classList.remove('hidden');
+      const bar = document.getElementById('processingBar');
+      const pctEl = document.getElementById('processingPct');
+      const statusEl = document.getElementById('processingStatus');
+
+      let stepIdx = 0;
+      bar.style.width = '8%';
+      pctEl.textContent = '8%';
+      statusEl.textContent = 'Connecting to Imaginary Reserve Bank of India...';
+
+      if (processTimer) clearInterval(processTimer);
+      processTimer = setInterval(() => {
+        if (stepIdx < processingSteps.length) {
+          const s = processingSteps[stepIdx];
+          bar.style.width = s.pct + '%';
+          pctEl.textContent = s.pct + '%';
+          statusEl.textContent = s.msg;
+          stepIdx++;
+        } else {
+          clearInterval(processTimer);
+          document.getElementById('stageProcessing').classList.add('hidden');
+          document.getElementById('stageDashboard').classList.remove('hidden');
+          document.getElementById('resetFlowBtn').classList.remove('hidden');
+          document.getElementById('receiptTimestamp').textContent = new Date().toLocaleString('en-IN', {
+            dateStyle: 'medium',
+            timeStyle: 'short'
+          });
+          playChime('success');
+          launchConfetti();
+          rainFakeNotes();
+          renderTracking();
+          updateVaultStats();
+        }
+      }, 650);
+    });
+
+    // Replay Prank
+    document.getElementById('resetFlowBtn').addEventListener('click', () => {
+      document.getElementById('stageDashboard').classList.add('hidden');
+      document.getElementById('stageClaim').classList.remove('hidden');
+      document.getElementById('resetFlowBtn').classList.add('hidden');
+      document.getElementById('demandHint').textContent = '';
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700 transition shrink-0';
+        });
+        btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition shrink-0';
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('tab-' + target).classList.remove('hidden');
+      });
+    });
+
+    // Rain Cash
+    document.getElementById('rainCashBtn').addEventListener('click', () => {
+      playChime('success');
+      launchConfetti();
+      rainFakeNotes();
+      showToast('₹3,00,00,000 fake cash shower activated! 💸');
+    });
+
+    // Copy Fake UTR
+    document.getElementById('copyUtrBtn').addEventListener('click', () => {
+      const utr = 'DIMAG-3CR-700IQ-FAKE';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(utr).then(() => {
+          showToast('Copied Fake UTR: ' + utr);
+        }).catch(() => fallbackCopy(utr));
+      } else {
+        fallbackCopy(utr);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied Fake UTR: ' + text);
+      } catch (e) {
+        showToast('UTR: ' + text);
+      }
+      ta.remove();
+    }
+
+    // Withdraw Modal
+    document.getElementById('withdrawBtn').addEventListener('click', () => {
+      playChime('boop');
+      document.getElementById('prankModal').classList.remove('hidden');
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('prankModal').classList.add('hidden');
+    });
+
+    // Print Receipt
+    document.getElementById('printReceiptBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Refresh Tracking
+    document.getElementById('refreshTrackingBtn').addEventListener('click', () => {
+      state.trackingIndex = (state.trackingIndex + 1) % trackingData.length;
+      renderTracking();
+      showToast('Tracking updated! 🚚');
+    });
+
+    // Denomination Change
+    document.getElementById('noteDenomSelect').addEventListener('change', updateVaultStats);
+
+    // Sign Contract
+    document.getElementById('signContractBtn').addEventListener('click', () => {
+      state.contractSigned = !state.contractSigned;
+      const badge = document.getElementById('contractBadge');
+      const btn = document.getElementById('signContractBtn');
+      const stamp = document.getElementById('receiptStamp');
+
+      if (state.contractSigned) {
+        badge.textContent = 'Signed by Sis ✅';
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        btn.textContent = 'Signed by Sis ✅ (Undo)';
+        stamp.textContent = 'SIGNED BY SIS';
+        stamp.classList.add('stamp-signed');
+        playChime('success');
+        launchConfetti();
+        showToast('Contract signed! Now order the ₹7 Cr brain, Sis! 🧠');
+      } else {
+        badge.textContent = "Awaiting Sis's Sign";
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        btn.textContent = 'Sign as Sis (Accept ₹3 Cr) ✍️';
+        stamp.textContent = 'ADVANCE PAID';
+        stamp.classList.remove('stamp-signed');
+      }
+    });
+  </script>
+</body>
+</html>
